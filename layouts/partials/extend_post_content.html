@@ -1,3 +1,122 @@
-<div style="margin-top:3rem; padding-top:1rem; border-top:1px solid #eee; color:#666; font-size:0.9rem;">
-《江锁三山》版权所有，未经许可不得转载。
-</div>
+{{- $cur := . }}
+{{- $pages := (where site.RegularPages "Section" "posts").ByWeight }}
+{{- $prev := false }}
+{{- $next := false }}
+{{- range $i, $p := $pages }}
+  {{- if eq $p.RelPermalink $cur.RelPermalink }}
+    {{- if gt $i 0 }}{{ $prev = index $pages (sub $i 1) }}{{ end }}
+    {{- if lt (add $i 1) (len $pages) }}{{ $next = index $pages (add $i 1) }}{{ end }}
+  {{- end }}
+{{- end }}
+
+<style>
+  /* 版权声明：分隔线在上，声明正文在下 */
+  .copyright-statement{
+    margin:3.2rem 0 0;
+    padding-top:1.4rem;
+    border-top:1px solid #dcdfe3;
+    color:#666;
+    font-size:.9rem;
+    line-height:1.9;
+  }
+  .copyright-statement .copyright-title{
+    margin:0 0 1rem;
+    font-size:.98rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    color:#333;
+    text-indent:0;
+  }
+  .copyright-statement p{
+    margin:0 0 .85rem;
+    text-indent:2em;
+    font-size:.9rem;
+    line-height:1.9;
+    color:#666;
+  }
+  .copyright-statement p:last-child{ margin-bottom:0; }
+
+  /* 上一章 / 下一章：悬浮在版权声明末尾下方 */
+  .chapter-pager{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:14px;
+    margin:2.4rem 0 3.2rem;
+    flex-wrap:wrap;
+  }
+  .chapter-pager a{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-width:130px;
+    max-width:47%;
+    padding:10px 20px;
+    border-radius:999px;
+    border:1px solid #d7dde3;
+    background:#fff;
+    color:#3a4750;
+    font-size:.86rem;
+    letter-spacing:.04em;
+    text-decoration:none;
+    box-shadow:0 4px 16px rgba(0,0,0,.10);
+    transition:transform .22s ease, box-shadow .22s ease, color .2s ease, border-color .2s ease;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .chapter-pager a:hover{
+    color:#0f4a72;
+    border-color:#9ec8e8;
+    transform:translateY(-2px);
+    box-shadow:0 8px 22px rgba(0,0,0,.16);
+  }
+  .chapter-pager a .pager-name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .chapter-pager a .pager-label{
+    font-size:.74rem;
+    color:#8a97a1;
+    letter-spacing:.08em;
+    flex:0 0 auto;
+    transition:color .2s ease;
+  }
+  .chapter-pager a:hover .pager-label{ color:#5a94c4; }
+  .chapter-pager .pager-next{ flex-direction:row-reverse; }
+  .chapter-pager .pager-arrow{ flex:0 0 auto; opacity:.55; font-size:.9rem; }
+
+  @media (max-width:480px){
+    .chapter-pager{ gap:10px; }
+    .chapter-pager a{ min-width:0; flex:1 1 0; max-width:none; padding:11px 12px; justify-content:center; }
+    .chapter-pager a .pager-label{ display:none; }
+  }
+</style>
+
+<section class="copyright-statement" aria-label="版权声明">
+  <h2 class="copyright-title">版权声明</h2>
+  <p>作品名称：《江锁三山》</p>
+  <p>作者：老干政（笔名）</p>
+  <p>© 2026 作者 老干政，保留所有权利。</p>
+  <p>本小说为原创作品，依据《中华人民共和国著作权法》受法律保护。未经著作权人书面许可，任何单位或个人不得复制、转载、摘编、改编、二次创作、录制、传播或以其他方式使用本作品。</p>
+  <p>合理使用情形除外。如需引用、授权合作，请联系作者。</p>
+</section>
+
+{{- if or $prev $next }}
+<nav class="chapter-pager" aria-label="章节翻页">
+  {{- with $prev }}
+  <a class="pager-prev" href="{{ .RelPermalink }}" rel="prev">
+    <span class="pager-arrow">←</span>
+    <span class="pager-label">上一章</span>
+    <span class="pager-name">{{ .Title }}</span>
+  </a>
+  {{- end }}
+  {{- with $next }}
+  <a class="pager-next" href="{{ .RelPermalink }}" rel="next">
+    <span class="pager-arrow">→</span>
+    <span class="pager-label">下一章</span>
+    <span class="pager-name">{{ .Title }}</span>
+  </a>
+  {{- end }}
+</nav>
+{{- end }}
