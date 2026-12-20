@@ -1,0 +1,135 @@
+/* 目录/列表页深色 */
+body.list {
+  background: #121518;
+  color: #dcdcdc;
+}
+body.list h1,
+body.list h2,
+body.list h3 {
+  color: #f2f2f2;
+}
+body.list a {
+  color: #98c7e9;
+}
+body.list a:hover {
+  color: #b8ddf8;
+}
+body.list hr {
+  border-color: #33383c;
+}
+/* 列表里的白色条目卡片改成深色 */
+body.list .entry,
+body.list .post-entry {
+  background-color: #1a1e22 !important;
+  color: #dcdcdc !important;
+}
+
+/* 导航按钮 */
+.nav-item a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  transition: 0.2s ease;
+}
+.nav-item a:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+}
+
+/* 文章阅读页：白底黑字 + 首行缩进（单页 body 没有 class，用 post-single 定位） */
+.post-single {
+  background: #fff;
+}
+.post-single h1,
+.post-single h2,
+.post-single h3,
+.post-single p {
+  color: #222;
+}
+.post-single .post-content p {
+  text-indent: 2em;
+  line-height: 2.05;
+  font-size: 1.05rem;
+  margin: 0 0 1.05em;
+  letter-spacing: 0.01em;
+}
+/* 隐藏主题自带的圆形“回到顶部”按钮 */
+#top-link {
+  display: none !important;
+}
+
+/* 页面转场 */
+@keyframes pageEnter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes pageLeave {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+body {
+  animation: pageEnter 0.5s ease both;
+}
+
+body.is-leaving {
+  animation: pageLeave 0.32s ease forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, body.is-leaving { animation: none !important; }
+}
+/* 字体设置 不加载外部webfont，依靠系统预装 */
+:root {
+  --font-title: "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  --font-body: "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+}
+
+/* 文章标题 */
+.post-title, h1.post-title, .post-content h1, .post-content h2, .post-content h3 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* 目录页的“目录”大标题 */
+main h1 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* 小说正文段落，移动端优化字间距 */
+.post-single .post-content p {
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-indent: 2em;
+  line-height: 2.05;
+  font-size: 1.05rem;
+  margin: 0 0 1.05em;
+}
+
+/* UI组件：按钮、侧边抽屉、导航、页脚 */
+.header, .chapter-back-btn, .chapter-fab, .chapter-drawer, .chapter-list, .footer {
+  font-family: var(--font-ui);
+}
+
+/* ---------- 首页字体 ---------- */
+.hero-title {
+  font-family: var(--font-title);
+}
+.hero-desc {
+  font-family: var(--font-body);
+}
+
+/* ---------- 目录页 /posts/ 列表项 ---------- */
+.post-list .post-title {
+  font-family: var(--font-title);
+  letter-spacing: 0.02em;
+}
+.post-list .post-entry-summary p,
+.post-list .post-entry-summary {
+  font-family: var(--font-body);
+}

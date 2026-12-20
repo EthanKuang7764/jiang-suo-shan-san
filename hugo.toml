@@ -1,0 +1,16 @@
+baseURL = "https://jsss-9xy.pages.dev/"
+locale = "zh-CN"
+title = "江锁三山"
+theme = "PaperMod"
+
+[params]
+  description = "志怪悬疑｜江锁三山"
+  ShowSearchBox = true
+  hideMeta = true
+  # 先关掉默认全局深色，我们改用 CSS 控制目录深色，避开文章页一起变黑
+  # defaultTheme = "dark"
+
+[[menu.main]]
+  name = "章节列表"
+  url = "/posts/"
+  weight = 1

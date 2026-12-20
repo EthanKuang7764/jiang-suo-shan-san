@@ -1,0 +1,278 @@
+{{- if and .IsPage (eq .Section "posts") }}
+{{- $cur := . }}
+<style>
+  /* 左上角“返回大目录”：默认隐藏，上滑才出现 */
+  .chapter-back-btn{
+    position:fixed;
+    top:calc(14px + env(safe-area-inset-top, 0px));
+    left:calc(16px + env(safe-area-inset-left, 0px));
+    z-index:60; height:38px;
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.8rem; padding:0 14px; border-radius:999px;
+    border:1px solid #d7dde3; background:#fff; color:#3a4750;
+    text-decoration:none; box-shadow:0 2px 10px rgba(0,0,0,.08);
+    opacity:0; transform:translateY(-14px); pointer-events:none;
+    transition:
+      top .3s cubic-bezier(.16,.84,.24,1),
+      opacity .28s ease,
+      transform .3s cubic-bezier(.16,.84,.24,1),
+      color .2s ease,
+      border-color .2s ease,
+      box-shadow .2s ease;
+  }
+  /* 页面在顶部时，下移避开顶部导航 */
+  body.at-top .chapter-back-btn{
+    top:calc(74px + env(safe-area-inset-top, 0px));
+  }
+  .chapter-back-btn.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .chapter-back-btn:hover{ color:#0f4a72; border-color:#9ec8e8; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+
+  /* 给按钮让出位置，避免压住章节标题 */
+  .post-single{ padding-top:58px; }
+
+  /* 侧栏遮罩 */
+  .chapter-mask{
+    position:fixed; inset:0; background:rgba(5,7,10,.55);
+    opacity:0; pointer-events:none; transition:opacity .3s ease; z-index:70;
+  }
+  .chapter-mask.open{ opacity:1; pointer-events:auto; }
+
+  /* 侧栏本体 */
+  .chapter-drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(340px,86vw);
+    background:#121518; color:#dcdcdc; z-index:80;
+    transform:translateX(100%);
+    transition:transform .35s cubic-bezier(.16,.84,.24,1);
+    display:flex; flex-direction:column;
+    box-shadow:-12px 0 40px rgba(0,0,0,.45);
+  }
+  .chapter-drawer.open{ transform:translateX(0); }
+
+  .chapter-drawer-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 18px 12px; border-bottom:1px solid #2a3035;
+  }
+  .chapter-drawer-head h2{ margin:0; font-size:1rem; letter-spacing:.12em; color:#f2f2f2; }
+
+  .chapter-close{
+    background:none; border:none; color:#9fb4c2;
+    font-size:1.3rem; line-height:1; cursor:pointer;
+  }
+  .chapter-close:hover{ color:#fff; }
+
+  .chapter-list{ overflow-y:auto; padding:10px 0 24px; }
+  .chapter-list a{
+    display:block; padding:11px 20px; color:#b9c6cf;
+    text-decoration:none; font-size:.92rem; line-height:1.5;
+    border-left:2px solid transparent; transition:.2s ease;
+  }
+  .chapter-list a:hover{ color:#eaf6ff; background:#1a1e22; border-left-color:#98c7e9; }
+  .chapter-list a.active{ color:#eaf6ff; background:#1a1e22; border-left-color:#98c7e9; }
+
+  body.drawer-open{ overflow:hidden; }
+
+  /* 右上角悬浮“章节列表”：展开态 / 圆形态 */
+  .chapter-fab{
+    position:fixed;
+    top:calc(14px + env(safe-area-inset-top, 0px));
+    right:calc(16px + env(safe-area-inset-right, 0px));
+    z-index:65;
+    width:38px; height:38px; padding:0;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:999px;
+    border:1px solid #d7dde3;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    color:#3a4750; cursor:pointer;
+    box-shadow:0 4px 16px rgba(0,0,0,.14);
+    overflow:hidden;
+    opacity:0; transform:translateY(-10px) scale(.9); pointer-events:none;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    transition:
+      width .34s cubic-bezier(.16,.84,.24,1),
+      opacity .26s ease,
+      transform .3s cubic-bezier(.16,.84,.24,1),
+      background .2s ease,
+      color .2s ease,
+      border-color .2s ease,
+      box-shadow .2s ease;
+  }
+  .chapter-fab.show{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+  .chapter-fab.expanded{ width:112px; }
+  .chapter-fab .fab-label{
+    order:2; font-size:.8rem; letter-spacing:.06em; white-space:nowrap;
+    opacity:0; transform:translateX(6px);
+    transition:opacity .2s ease .07s, transform .26s ease .07s;
+  }
+  .chapter-fab.expanded .fab-label{ opacity:1; transform:translateX(0); }
+  .chapter-fab svg{ flex:0 0 auto; }
+  .chapter-fab:hover{ color:#0f4a72; border-color:#9ec8e8; box-shadow:0 6px 20px rgba(0,0,0,.18); }
+  body.drawer-open .chapter-fab{ opacity:0; pointer-events:none; }
+
+  @media (max-width:480px){
+    .chapter-fab.expanded{ width:104px; }
+    .chapter-fab .fab-label{ font-size:.76rem; }
+  }
+</style>
+
+<a href="/posts/" class="chapter-back-btn">← 返回大目录</a>
+
+<button class="chapter-fab" id="chapterFab" type="button" data-state="hidden" aria-label="章节列表">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <line x1="8" y1="6" x2="21" y2="6"></line>
+    <line x1="8" y1="12" x2="21" y2="12"></line>
+    <line x1="8" y1="18" x2="21" y2="18"></line>
+    <circle cx="3.6" cy="6" r="1.3" fill="currentColor" stroke="none"></circle>
+    <circle cx="3.6" cy="12" r="1.3" fill="currentColor" stroke="none"></circle>
+    <circle cx="3.6" cy="18" r="1.3" fill="currentColor" stroke="none"></circle>
+  </svg>
+  <span class="fab-label">章节列表</span>
+</button>
+
+<div class="chapter-mask" id="chapterMask"></div>
+
+<aside class="chapter-drawer" id="chapterDrawer" aria-hidden="true">
+  <div class="chapter-drawer-head">
+    <h2>章节列表</h2>
+    <button class="chapter-close" id="chapterClose" aria-label="关闭">×</button>
+  </div>
+  <nav class="chapter-list">
+    {{ range (where .Site.RegularPages "Section" "posts").ByWeight }}
+      <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $cur.RelPermalink }} class="active"{{ end }}>{{ .Title }}</a>
+    {{ end }}
+  </nav>
+</aside>
+
+<script>
+(function () {
+  var drawer = document.getElementById('chapterDrawer');
+  var mask = document.getElementById('chapterMask');
+  var closeBtn = document.getElementById('chapterClose');
+  if (!drawer) return;
+
+  function open() {
+    drawer.classList.add('open');
+    mask.classList.add('open');
+    document.body.classList.add('drawer-open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  function close() {
+    drawer.classList.remove('open');
+    mask.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+
+  /* 拦截顶部导航的“章节列表”，改成打开侧栏 */
+  document.querySelectorAll('.header a, #menu a').forEach(function (a) {
+    var href = a.getAttribute('href') || '';
+    if (/\/posts\/?$/.test(href)) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        open();
+      });
+    }
+  });
+
+  /* 滚动行为：向下滚动隐藏，向上滚动出现 */
+  var backBtn = document.querySelector('.chapter-back-btn');
+  if (backBtn) {
+    var lastY = window.pageYOffset || document.documentElement.scrollTop;
+    var ticking = false;
+
+    function handleScroll() {
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      document.body.classList.toggle('at-top', y < 90);
+      if (y < 120) {
+        backBtn.classList.add('show');
+      } else if (y < lastY - 6) {
+        backBtn.classList.add('show');
+      } else if (y > lastY + 6) {
+        backBtn.classList.remove('show');
+      }
+      lastY = y;
+      ticking = false;
+    }
+
+    document.body.classList.toggle('at-top', (window.pageYOffset || document.documentElement.scrollTop) < 90);
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(handleScroll);
+      }
+    }, { passive: true });
+  }
+
+  /* 右上角悬浮“章节列表”：滚过导航后出现，继续下滚缩成圆形，上滑或点击重新展开 */
+  var fab = document.getElementById('chapterFab');
+  if (fab) {
+    var fLast = window.pageYOffset || document.documentElement.scrollTop;
+    var fTick = false;
+    var expandedByClick = false;
+    var clickTimer = null;
+
+    function setFab(state) {
+      fab.classList.toggle('show', state !== 'hidden');
+      fab.classList.toggle('expanded', state === 'expanded');
+      fab.setAttribute('data-state', state);
+    }
+
+    function fabScroll() {
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      var dy = y - fLast;
+
+      if (y < 90) {
+        /* 顶部导航还在可视区，不显示 */
+        expandedByClick = false;
+        setFab('hidden');
+      } else if (dy < -8) {
+        /* 向上滑动：展开 */
+        expandedByClick = false;
+        setFab('expanded');
+      } else if (dy > 8) {
+        /* 向下滑动：越过 240px 后缩成圆形 */
+        if (!expandedByClick) {
+          setFab(y > 240 ? 'circle' : 'expanded');
+        }
+      } else if (fab.getAttribute('data-state') === 'hidden') {
+        setFab(y > 240 ? 'circle' : 'expanded');
+      }
+
+      fLast = y;
+      fTick = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!fTick) {
+        fTick = true;
+        window.requestAnimationFrame(fabScroll);
+      }
+    }, { passive: true });
+
+    fab.addEventListener('click', function () {
+      if (fab.getAttribute('data-state') === 'circle') {
+        /* 圆形状态下点击：先展开 */
+        expandedByClick = true;
+        setFab('expanded');
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(function () { expandedByClick = false; }, 5000);
+      } else {
+        open();
+      }
+    });
+
+    fabScroll();
+  }
+
+  mask.addEventListener('click', close);
+  closeBtn.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') close();
+  });
+})();
+</script>
+{{- end }}
